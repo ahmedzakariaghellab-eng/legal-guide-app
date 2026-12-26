@@ -1,0 +1,11 @@
+{
+  "appId": "dz.legal.guide",
+  "appName": "دليل القوانين",
+  "webDir": "www",
+  "server": { "androidScheme": "https", "iosScheme": "capacitor" },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0 },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#f59e0b" }
+  }
+}

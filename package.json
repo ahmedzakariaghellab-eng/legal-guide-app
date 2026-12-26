@@ -1,0 +1,50 @@
+{
+  "name": "legal-guide-dz",
+  "productName": "دليل الجرائم والمواد القانونية الجزائرية",
+  "version": "1.0.0",
+  "description": "دليل الجرائم والمواد القانونية الجزائرية - Android / iOS / Desktop",
+  "main": "electron/main.js",
+  "author": "ahmedzakariaghellab-eng",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build:web": "node scripts/build-web.js",
+    "icons": "python3 scripts/make-icons.py && npx capacitor-assets generate --assetPath build",
+    "android:add": "npx cap add android",
+    "ios:add": "npx cap add ios",
+    "sync": "npm run build:web && npx cap sync",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios",
+    "desktop": "npm run build:web && electron .",
+    "dist:win": "npm run build:web && electron-builder --win",
+    "dist:mac": "npm run build:web && electron-builder --mac",
+    "dist:linux": "npm run build:web && electron-builder --linux",
+    "serve": "npm run build:web && npx http-server www -p 8080 -c-1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/splash-screen": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2",
+    "@fontsource/cairo": "^5.0.0",
+    "@fortawesome/fontawesome-free": "^6.4.0",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "http-server": "^14.1.1",
+    "tailwindcss": "^3.4.10"
+  },
+  "build": {
+    "appId": "dz.legal.guide",
+    "productName": "دليل القوانين الجزائرية",
+    "files": ["electron/**", "www/**", "package.json"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
+    "mac": { "target": ["dmg"], "icon": "build/icon.png", "category": "public.app-category.reference" },
+    "linux": { "target": ["AppImage", "deb"], "icon": "build/icon.png", "category": "Office" }
+  }
+}

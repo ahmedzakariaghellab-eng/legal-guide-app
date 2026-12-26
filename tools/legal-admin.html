@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>منصة تحيين القوانين</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>body{font-family:Cairo,sans-serif;background:#f8fafc}.i{width:100%;border:1px solid #cbd5e1;border-radius:.6rem;padding:.4rem .6rem;background:#fff}.b{padding:.45rem .9rem;border-radius:.6rem;color:#fff;font-weight:700;background:#d97706}.pg{display:none}.pg.on{display:block}.c{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1rem}.t.on{background:#d97706;color:#fff}label{font-size:.75rem;font-weight:700;color:#475569}</style></head>
+<body class="p-3 max-w-6xl mx-auto text-slate-800">
+<h1 class="text-xl font-extrabold my-3">⚖️ منصة تحيين القوانين <span class="text-xs font-normal text-slate-500">— تولّد ملف update.json متوافقاً مع التطبيق</span></h1>
+<nav class="flex gap-2 mb-3 flex-wrap">
+<a href="#text" class="t b !text-slate-700 !bg-white border">1) النص الكامل</a><a href="#crimes" class="t b !text-slate-700 !bg-white border">2) التكييف القانوني</a><a href="#pub" class="t b !text-slate-700 !bg-white border">3) الإصدار والنشر على GitHub</a></nav>
+
+<section id="text" class="pg c space-y-3">
+<div class="grid md:grid-cols-4 gap-2">
+<div><label>المعرّف (id لاتيني)</label><input id="lid" class="i" dir="ltr" placeholder="new_law_2026"></div>
+<div class="md:col-span-2"><label>عنوان القانون</label><input id="ltl" class="i"></div>
+<div><label>الأيقونة (FontAwesome)</label><input id="lic" class="i" dir="ltr" value="fa-gavel"></div>
+<div><label>اللون</label><select id="lco" class="i"></select></div>
+<div id="warn" class="md:col-span-3 text-xs text-red-600 self-end"></div></div>
+<div class="grid md:grid-cols-2 gap-3">
+<div><label>النص الكامل (الصق النص كما هو)</label>
+<textarea id="raw" rows="20" class="i font-mono text-sm" placeholder="قانون ...&#10;~ معدل ومتمم بالقانون ...&#10;الباب الأول: ...&#10;المادة 1: نص المادة&#10;المادة 2: (معدلة بالقانون 24-01):&#10;نص المادة..."></textarea>
+<p class="text-xs text-slate-500 mt-1">التعرف تلقائي: «المادة N:» تبدأ مادة (تدعم مكرر/ثانيا/الأولى) · الجزء/الكتاب/القسم = عنوان كبير · الباب = متوسط · الفصل/الفرع = صغير · سطر يبدأ بـ ~ = سطر مرجعي صغير · الأسطر التالية تُضاف لنفس المادة.</p></div>
+<div><label>معاينة (بنفس تنسيق التطبيق) <span id="stat"></span></label><div id="prev" class="border rounded-xl p-3 bg-white h-[30rem] overflow-auto text-sm"></div></div></div>
+<div class="flex gap-2 flex-wrap items-center"><button class="b" onclick="saveLaw()">💾 حفظ القانون في التحيين</button><button class="b !bg-slate-600" onclick="newLaw()">قانون جديد فارغ</button><span id="msg" class="text-sm text-emerald-700 font-bold"></span></div>
+<div><label>القوانين المضافة في هذا التحيين</label><div id="lst" class="flex flex-wrap gap-2 mt-1"></div></div></section>
+
+<section id="crimes" class="pg c space-y-3">
+<div class="grid md:grid-cols-3 gap-2 items-end">
+<div><label>التكييفات تخص</label><select id="mode" class="i" onchange="M=this.value;rc()"><option value="n">القانون الجديد (الصفحة 1)</option><option value="x">قانون موجود في التطبيق</option></select></div>
+<div id="xw" class="hidden"><label>معرّف القانون القائم (id)</label><input id="xid" class="i" dir="ltr" placeholder="penal_code" oninput="X.id=this.value.trim();sv()"></div>
+<div><label>بحث</label><input id="q" class="i" oninput="rc()" placeholder="ابحث في الجدول"></div></div>
+<details class="text-sm"><summary class="cursor-pointer font-bold">استيراد جماعي (سطر لكل تكييف: الوصف | رقم المادة | العقوبة)</summary>
+<textarea id="bulk" rows="5" class="i mt-1" placeholder="جنحة ... | 120 مكرر | الحبس من سنة إلى 3 سنوات وبغرامة ..."></textarea><button class="b mt-1" onclick="bulkAdd()">استيراد</button></details>
+<div class="overflow-auto"><table class="w-full text-sm"><thead class="bg-amber-50"><tr><th class="p-1 w-8">#</th><th>التكييف القانوني (الوصف)</th><th class="w-32">المادة</th><th>العقوبة</th><th class="w-16"></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="flex gap-2 flex-wrap items-center"><button class="b !bg-slate-600" onclick="addC()">➕ سطر جديد</button><button class="b" onclick="saveX()" id="sx">💾 حفظ تكييفات القانون القائم في التحيين</button><span id="cm" class="text-xs text-slate-500"></span></div>
+<p class="text-xs text-slate-500">تكييفات القانون الجديد تُحفظ مع زر «حفظ القانون» في الصفحة الأولى (تُدمج داخل newLaws).</p></section>
+
+<section id="pub" class="pg c space-y-3">
+<div class="grid md:grid-cols-3 gap-2">
+<div><label>رقم الإصدار (يجب أن يختلف عن السابق)</label><input id="ver" class="i" dir="ltr" oninput="U.version=this.value;sv();rj()"></div>
+<div class="md:col-span-2"><label>عنوان التحيين</label><input id="ttl" class="i" oninput="U.title=this.value;sv();rj()"></div>
+<div class="md:col-span-3"><label>سجل التغييرات (سطر لكل بند — يظهر للمستخدم)</label><textarea id="chg" rows="3" class="i" oninput="U.changelog=this.value.split('\n').filter(Boolean);sv();rj()"></textarea></div></div>
+<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs leading-6">⚠️ التطبيق يعيد بناء كل شيء من <b>آخر ملف update.json فقط</b>، لذلك يجب أن يحوي الملف كل التحيينات السابقة. ابدأ دائماً بـ «تحميل التحيين الحالي» ثم أضف قانونك الجديد.</div>
+<div class="grid md:grid-cols-4 gap-2">
+<div><label>المالك</label><input id="go" class="i" dir="ltr" value="ahmedzakariaghellab-eng"></div><div><label>المستودع</label><input id="gr" class="i" dir="ltr" value="legal-updates"></div>
+<div><label>الفرع</label><input id="gb" class="i" dir="ltr" value="main"></div><div><label>المسار</label><input id="gp" class="i" dir="ltr" value="update.json"></div>
+<div class="md:col-span-2"><label>GitHub Token (Fine-grained، صلاحية Contents: Read and write) — لا يُحفظ</label><input id="gt" type="password" class="i" dir="ltr"></div>
+<div class="md:col-span-2"><label>رسالة الـ commit</label><input id="gm" class="i" value="تحيين: إضافة قانون جديد"></div></div>
+<div class="flex gap-2 flex-wrap"><button class="b !bg-slate-600" onclick="loadGH()">⬇️ تحميل التحيين الحالي من GitHub</button><label class="b !bg-slate-600 cursor-pointer">📂 من ملف<input type="file" accept=".json" class="hidden" onchange="loadF(this)"></label>
+<button class="b !bg-emerald-600" onclick="pubGH()">🚀 نشر على GitHub</button><button class="b" onclick="dl()">⬇️ تنزيل update.json</button><button class="b !bg-slate-600" onclick="navigator.clipboard.writeText(gj())">نسخ JSON</button></div>
+<div id="pm" class="text-sm font-bold"></div>
+<textarea id="js" rows="14" class="i font-mono text-xs" dir="ltr" readonly></textarea></section>
+
+<script>
+const $=id=>document.getElementById(id),e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IDS='penal_code,procedure_code,child_protection_law,drugs_law,corruption_law,smuggling_law,gangs_law,kidnapping_law,money_laundering_law,drunkenness_law,discrimination_hate_speech_law,admin_documents_protection_law,human_trafficking_law,forgery_law,real_estate_promotion_law,urban_planning_law,building_compliance_law,land_orientation_law,agricultural_orientation_law,state_lands_protection_law,commercial_code_law,maritime_law,civil_aviation_law,turnover_tax_law,info_protection_law,foreign_workers_employment_law,non_muslims_worship_law,registration_tax_law,stamp_tax_law,military_justice_law,commercial_practices_law,trade_conditions_law,consumer_protection_law,e_commerce_law,speculation_law,competition_law,monetary_banking_law,social_security_law,strike_labor_disputes_law,occupational_health_safety_law,employment_placement_law,disability_protection_law,foreigners_entry_residence_law,fundraising_law,traffic_law,land_transport_law,insurance_law,health_law,veterinary_health_law,endangered_species_law,environmental_protection_law,green_spaces_law,protected_areas_law,disaster_prevention_law,waste_management_law,customs_law,direct_taxes_law,indirect_taxes_law,weapons_law,copyright_law,trademarks_law,patents_law,water_law,mining_law,hunting_law,marine_fishing_law,forestry_law,sports_law,cultural_heritage_law,coastal_protection_law,electoral_law,media_law,postal_electronic_communications_law,vehicle_inspection_law,lpg_cng_use_law,traffic_rules_law,law_Fireworks,prisons_code,sensitive_equipment_law'.split(',');
+let U={newLaws:[]},L={id:'',title:'',icon:'fa-gavel',col:'red-600',raw:'',crimes:[]},X={id:'',crimes:[]},M='n';
+const sv=()=>{try{localStorage.setItem('lg_draft',JSON.stringify({U,L,X}))}catch(_){}};
+try{const d=JSON.parse(localStorage.getItem('lg_draft')||'null');if(d){U=d.U;L=d.L;X=d.X}}catch(_){}
+$('lco').innerHTML=['red','blue','orange','teal','indigo','purple','rose','emerald','amber','slate','green','cyan'].flatMap(c=>['600','800'].map(s=>`<option value="${c}-${s}">${c}-${s}</option>`)).join('');
+/* ---------- تحليل النص الخام وبناء HTML بنفس تنسيق التطبيق ---------- */
+const SUF='مكرر|ثانيا|ثالثا|رابعا|خامسا|سادسا|سابعا|ثامنا|تاسعا|عاشرا';
+const AR=new RegExp('^(?:المادة|مادة)\\s+(الأولى|[0-9٠-٩]+(?:\\s*(?:'+SUF+')(?:\\s*\\d+)?)?)\\s*(?:[:：\\-–]\\s*(.*)|$)');
+function parse(raw){const o=[];let c=null;raw.split(/\r?\n/).map(s=>s.trim()).forEach(s=>{if(!s)return;let m;
+if(m=s.match(AR)){let r=m[2]||'',note='',k=r.match(/^(\([^)]*\))\s*[:：]\s*(.*)$/);if(k){note=k[1];r=k[2]}c={t:'a',n:m[1].replace(/\s+/g,' '),note,l:r?[r]:[]};o.push(c);return}
+let t=null,x=s;if(m=s.match(/^(#{1,3})\s*(.*)$/)){t=['h3','h4','h5'][m[1].length-1];x=m[2]}else if(/^(الجزء|الكتاب|القسم)\s/.test(s))t='h3';else if(/^الباب\s/.test(s))t='h4';else if(/^(الفصل|الفرع)\s/.test(s))t='h5';
+if(t){o.push({t,x});c=null;return}if(s[0]=='~'){o.push({t:'s',x:s.slice(1).trim()});c=null;return}
+if(c)c.l.push(s);else o.push({t:'p',x:s})});return o}
+function html(){const cl=L.col.split('-')[0],B=parse(L.raw),T={
+h3:b=>`<h3 class="text-lg font-bold text-blue-800 border-b pb-1 mt-6">${e(b.x)}</h3>`,
+h4:b=>`<h4 class="font-bold text-md mt-4 border-r-4 border-blue-600 pr-2">${e(b.x)}</h4>`,
+h5:b=>`<h5 class="font-bold mt-3 text-blue-900">${e(b.x)}</h5>`,
+s:b=>`<p class="text-xs text-slate-500 text-center mb-4">${e(b.x)}</p>`,p:b=>`<p>${e(b.x)}</p>`,
+a:b=>`<p><strong>المادة ${e(b.n)}:</strong> ${b.note?e(b.note)+':':''}<br>\n        ${b.l.map(e).join('<br>\n        ')}</p>`};
+return `<div class="space-y-4 text-justify" style="text-align: justify; direction: rtl;">\n    <h2 class="text-xl font-bold text-center text-${cl}-900 border-b-2 pb-2 mb-4">${e(L.title)}</h2>\n`+B.map(b=>'    '+T[b.t](b)).join('\n')+'\n</div>'}
+function h2raw(h){const w=new DOMParser().parseFromString(h,'text/html').body.firstElementChild,o=[];if(!w)return'';[...w.children].forEach(n=>{const g=n.tagName;
+if(g=='H3')o.push('# '+n.textContent.trim());else if(g=='H4')o.push('## '+n.textContent.trim());else if(g=='H5')o.push('### '+n.textContent.trim());
+else if(g=='P'){const st=n.querySelector('strong');if(st&&/^المادة/.test(st.textContent)){const lab=st.textContent.trim().replace(/[:：]$/,'');const k=n.cloneNode(true);k.querySelectorAll('strong,.update-badge').forEach(z=>z.remove());k.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+const ls=k.textContent.split('\n').map(s=>s.trim()).filter(Boolean);let f=lab+':';if(ls.length&&/^\(.*\):?$/.test(ls[0]))f+=' '+ls.shift();o.push(f,...ls)}
+else o.push((n.className.includes('text-xs')?'~ ':'')+n.textContent.trim())}});return o.join('\n')}
+/* ---------- الصفحة 1 ---------- */
+function rp(){const B=parse(L.raw),a=B.filter(b=>b.t=='a'),seen={},d=[];a.forEach(b=>{if(seen[b.n])d.push(b.n);seen[b.n]=1});
+$('stat').textContent=`— ${a.length} مادة`+(d.length?' ⚠ مكررة: '+d.join('، '):'');$('prev').innerHTML=html();
+$('warn').textContent=IDS.includes(L.id)?'⚠ هذا المعرّف يخص قانوناً موجوداً وسيُستبدل!':(L.id&&!/^[a-z][a-zA-Z0-9_]*$/.test(L.id)?'⚠ المعرّف: أحرف لاتينية/أرقام/_ فقط':'')}
+function rf(){$('lid').value=L.id;$('ltl').value=L.title;$('lic').value=L.icon;$('lco').value=L.col;$('raw').value=L.raw;rp();rl();rc()}
+[['lid','id'],['ltl','title'],['lic','icon'],['lco','col'],['raw','raw']].forEach(([i,k])=>$(i).addEventListener('input',()=>{L[k]=$(i).value.trim&&k!='raw'?$(i).value.trim():$(i).value;sv();rp()}));
+function saveLaw(){if(!/^[a-z][a-zA-Z0-9_]*$/.test(L.id)||!L.title)return flash('أدخل معرّفاً صحيحاً وعنواناً');
+const c=L.col.split('-'),o={id:L.id,title:L.title,icon:L.icon||'fa-scale-balanced',color:'bg-'+L.col,badgeBg:`bg-${c[0]}-50 text-${L.col} border-${c[0]}-200`,crimes:L.crimes.filter(r=>r.desc&&r.code&&r.penalty)};
+if(L.raw.trim())o.fullText=html();U.newLaws=(U.newLaws||[]).filter(l=>l.id!=L.id).concat(o);sv();rl();rj();flash('تم الحفظ ✔ ('+o.crimes.length+' تكييف)')}
+function flash(t){$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',3500)}
+function newLaw(){L={id:'',title:'',icon:'fa-gavel',col:'red-600',raw:'',crimes:[]};rf()}
+function rl(){$('lst').innerHTML=(U.newLaws||[]).map(l=>`<span class="border rounded-full px-3 py-1 bg-white text-sm"><b>${e(l.title)}</b> <button class="text-blue-600" onclick="ed('${l.id}')">تحرير</button> <button class="text-red-600" onclick="rm('${l.id}')">حذف</button></span>`).join('')||'<span class="text-xs text-slate-400">لا شيء بعد</span>'}
+function ed(id){const l=U.newLaws.find(x=>x.id==id);L={id:l.id,title:l.title,icon:l.icon,col:l.color.replace('bg-',''),raw:l.fullText?h2raw(l.fullText):'',crimes:JSON.parse(JSON.stringify(l.crimes||[]))};rf();location.hash='text'}
+function rm(id){if(confirm('حذف القانون من التحيين؟')){U.newLaws=U.newLaws.filter(l=>l.id!=id);sv();rl();rj()}}
+/* ---------- الصفحة 2 ---------- */
+const cur=()=>M=='n'?L.crimes:X.crimes;
+function rc(){$('xw').classList.toggle('hidden',M!='x');$('xid').value=X.id;$('sx').classList.toggle('hidden',M!='x');const q=$('q').value.trim(),a=cur();
+$('tb').innerHTML=a.map((r,i)=>[r,i]).filter(([r])=>!q||(r.desc+r.code+r.penalty).includes(q)).map(([r,i])=>`<tr class="border-b align-top"><td class="p-1 text-center text-xs">${i+1}</td>
+<td><textarea rows="2" class="i" onchange="sc(${i},'desc',this.value)">${e(r.desc)}</textarea></td><td><input class="i" value="${e(r.code)}" onchange="sc(${i},'code',this.value)"></td>
+<td><textarea rows="2" class="i" onchange="sc(${i},'penalty',this.value)">${e(r.penalty)}</textarea></td><td><button onclick="dc(${i})" class="text-red-600">حذف</button></td></tr>`).join('');
+$('cm').textContent=a.length+' تكييف'}
+const sc=(i,k,v)=>{cur()[i][k]=v.trim();sv()},dc=i=>{cur().splice(i,1);sv();rc()},addC=()=>{cur().push({desc:'',code:'',penalty:''});sv();rc()};
+function bulkAdd(){$('bulk').value.split('\n').forEach(s=>{const p=s.split(/\||\t/).map(x=>x.trim());if(p.length>=3&&p[0])cur().push({desc:p[0],code:p[1],penalty:p.slice(2).join(' | ')})});$('bulk').value='';sv();rc()}
+function saveX(){if(!X.id)return alert('أدخل معرّف القانون القائم');U.crimes=(U.crimes||[]).filter(c=>!(c.law==X.id&&X.crimes.some(r=>r.desc==c.desc&&r.code==c.code)));
+X.crimes.filter(r=>r.desc&&r.code&&r.penalty).forEach(r=>U.crimes.push({law:X.id,add:true,...r}));sv();rj();$('cm').textContent='تم الحفظ في التحيين ✔'}
+/* ---------- الصفحة 3 ---------- */
+const gj=()=>{const o={...U};if(!o.version)o.version='v1.0.1';if(!o.newLaws?.length)delete o.newLaws;return JSON.stringify(o,null,2)};
+function rj(){$('ver').value=U.version||'';$('ttl').value=U.title||'';$('chg').value=(U.changelog||[]).join('\n');$('js').value=gj()}
+function bump(v){const m=String(v||'v1.0.0').match(/^(.*?)(\d+)$/);return m?m[1]+(+m[2]+1):v+'.1'}
+function setU(d){const old=d.version;U=d;U.newLaws=U.newLaws||[];U.version=bump(old);U.changelog=U.changelog||[];(U.newLaws||[]).forEach(l=>{if(!U.changelog.some(c=>c.includes(l.title)))U.changelog.push('إضافة: '+l.title)});sv();rj();rl();$('pm').textContent='تم التحميل (الإصدار السابق: '+old+') — رُفع الرقم تلقائياً إلى '+U.version}
+async function loadGH(){try{const r=await fetch(`https://raw.githubusercontent.com/${$('go').value}/${$('gr').value}/${$('gb').value}/${$('gp').value}?t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);setU(await r.json())}catch(x){$('pm').textContent='تعذر التحميل: '+x.message}}
+function loadF(i){const f=i.files[0];if(f)f.text().then(t=>{try{setU(JSON.parse(t))}catch(_){alert('JSON غير صالح')}})}
+function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([gj()],{type:'application/json'}));a.download='update.json';a.click()}
+async function pubGH(){const tk=$('gt').value.trim();if(!tk)return alert('أدخل GitHub Token');if(!U.version)return alert('حدّد رقم الإصدار');
+const u=`https://api.github.com/repos/${$('go').value}/${$('gr').value}/contents/${$('gp').value}`,br=$('gb').value,H={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
+try{$('pm').textContent='جارٍ النشر...';let sha;const g=await fetch(u+'?ref='+br,{headers:H});if(g.ok)sha=(await g.json()).sha;else if(g.status!=404)throw Error('قراءة الملف '+g.status);
+const r=await fetch(u,{method:'PUT',headers:H,body:JSON.stringify({message:$('gm').value,branch:br,sha,content:btoa(unescape(encodeURIComponent(gj())))})});
+if(!r.ok)throw Error((await r.json()).message||r.status);$('pm').textContent='✅ تم النشر. سيظهر التحيين في التطبيق عند الفحص التالي.'}catch(x){$('pm').textContent='❌ '+x.message}}
+/* ---------- التنقل ---------- */
+function nav(){const h=(location.hash||'#text').slice(1);document.querySelectorAll('.pg').forEach(s=>s.classList.toggle('on',s.id==h));document.querySelectorAll('.t').forEach(a=>a.classList.toggle('on',a.hash=='#'+h));if(h=='pub')rj()}
+addEventListener('hashchange',nav);nav();rf();
+</script></body></html>

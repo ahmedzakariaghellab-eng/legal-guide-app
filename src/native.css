@@ -1,0 +1,10 @@
+/* تحسينات الجوال: المناطق الآمنة (النوتش) + منع التحديد/التكبير غير المرغوب */
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { padding-top: var(--sat); padding-bottom: var(--sab); overscroll-behavior-y: none; }
+button, a, [onclick] { touch-action: manipulation; }
+input, textarea, select { font-size: 16px; } /* يمنع تكبير iOS التلقائي عند التركيز */
+body.is-native { user-select: none; -webkit-user-select: none; }
+body.is-native input, body.is-native textarea, body.is-native #fullTextContent, body.is-native #modalTableBody, body.is-native #modalCardsMobile,
+body.is-native #searchResultsTableBody, body.is-native #searchResultsCardsMobile { user-select: text; -webkit-user-select: text; }
+#updateBanner { padding-top: var(--sat); }
